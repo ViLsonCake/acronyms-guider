@@ -47,7 +47,35 @@ private func entry(_ acronym: String, _ expansion: String) -> Acronym {
     }
 }
 
+@Suite struct CombinedTests {
+    let builtIn = AcronymStore(acronyms: [
+        Acronym(acronym: "SLA", expansion: "Service Level Agreement", description: "Built in"),
+        entry("SLO", "Service Level Objective"),
+    ])
+
+    @Test func userEntriesComeFirst() {
+        let store = builtIn.combined(user: [entry("SLA", "Our Meaning")])
+        #expect(store.lookup("sla").map(\.expansion) == ["Our Meaning", "Service Level Agreement"])
+        #expect(store.suggestions(for: "s") == ["SLA", "SLO"])
+    }
+
+    @Test func userEntryReplacesSameMeaning() {
+        let own = Acronym(acronym: "Sla", expansion: "service-level agreement", description: "Mine")
+        #expect(builtIn.combined(user: [own]).lookup("SLA") == [own])
+    }
+
+    @Test func keepsBuiltInDescription() {
+        let store = builtIn.combined(user: [entry("SLA", "Service-Level Agreement")])
+        #expect(store.lookup("SLA").map(\.description) == ["Built in"])
+    }
+}
+
 @Suite struct EmbeddedDataTests {
+    @Test func idsAreUnique() throws {
+        let acronyms = try AcronymStore.embedded().acronyms
+        #expect(Set(acronyms.map(\.id)).count == acronyms.count)
+    }
+
     @Test func matchesDataFile() throws {
         let file = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()

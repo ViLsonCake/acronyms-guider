@@ -1,20 +1,10 @@
 import AcronymCore
-import Foundation
 import Testing
 
 @testable import acr
 
-private func entry(_ acronym: String, _ expansion: String, _ description: String? = nil) throws -> Acronym {
-    let store = try AcronymStore(json: JSONEncoder().encode([
-        Fields(acronym: acronym, expansion: expansion, description: description, sources: [])
-    ]))
-    return store.acronyms[0]
-}
-
-private struct Fields: Encodable {
-    let acronym, expansion: String
-    let description: String?
-    let sources: [String]
+private func entry(_ acronym: String, _ expansion: String, _ description: String? = nil) -> Acronym {
+    Acronym(acronym: acronym, expansion: expansion, description: description)
 }
 
 /// Removes colours and link targets, leaving what is visible on screen.
@@ -37,8 +27,8 @@ private let noColor = RenderOptions(width: 40)
 }
 
 @Suite struct TerminalRendererTests {
-    @Test func singleMeaning() throws {
-        let match = try entry("AB", "Alpha Beta", "First line that is long enough to wrap.\n  - A bullet that is also long enough to wrap")
+    @Test func singleMeaning() {
+        let match = entry("AB", "Alpha Beta", "First line that is long enough to wrap.\n  - A bullet that is also long enough to wrap")
         #expect(visible(TerminalRenderer(options: full).matches([match])) == """
             AB  Alpha Beta
 
@@ -51,16 +41,16 @@ private let noColor = RenderOptions(width: 40)
             """)
     }
 
-    @Test func wrapsLongNameUnderItself() throws {
-        let match = try entry("AB", "Alpha Beta Gamma Delta Epsilon Zeta Eta Theta")
+    @Test func wrapsLongNameUnderItself() {
+        let match = entry("AB", "Alpha Beta Gamma Delta Epsilon Zeta Eta Theta")
         #expect(visible(TerminalRenderer(options: full).matches([match])).hasPrefix("""
             AB  Alpha Beta Gamma Delta Epsilon Zeta
                 Eta Theta
             """))
     }
 
-    @Test func severalMeanings() throws {
-        let matches = try [
+    @Test func severalMeanings() {
+        let matches = [
             entry("AB", "Alpha Beta", "Described."),
             entry("AB", "Able Baker Co"),
             entry("Ab", "Abacus"),
@@ -80,9 +70,9 @@ private let noColor = RenderOptions(width: 40)
             """)
     }
 
-    @Test func showsURLWithoutHyperlinksOrColor() throws {
-        let one = try entry("AB", "Alpha")
-        let two = try entry("AB", "Beta")
+    @Test func showsURLWithoutHyperlinksOrColor() {
+        let one = entry("AB", "Alpha")
+        let two = entry("AB", "Beta")
         let renderer = TerminalRenderer(options: noColor)
         #expect(renderer.matches([one]) == "AB  Alpha\n\n  \(one.googleURL)")
         #expect(renderer.matches([one, two]) == """
@@ -96,8 +86,8 @@ private let noColor = RenderOptions(width: 40)
             """)
     }
 
-    @Test func linksToGoogle() throws {
-        let match = try entry("AB", "Alpha")
+    @Test func linksToGoogle() {
+        let match = entry("AB", "Alpha")
         #expect(TerminalRenderer(options: full).matches([match]).contains("\u{1B}]8;;\(match.googleURL)\u{1B}\\"))
     }
 
@@ -112,9 +102,9 @@ private let noColor = RenderOptions(width: 40)
 }
 
 @Suite struct PlainRendererTests {
-    @Test func matches() throws {
-        let one = try entry("AB", "Alpha", "Text\n  - item")
-        let two = try entry("AB", "Beta")
+    @Test func matches() {
+        let one = entry("AB", "Alpha", "Text\n  - item")
+        let two = entry("AB", "Beta")
         #expect(PlainRenderer.matches([one, two]) == "Alpha — Text\n  - item\n\(one.googleURL)\n\nBeta\n\(two.googleURL)")
     }
 

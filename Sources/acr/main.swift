@@ -1,7 +1,7 @@
 import AcronymCore
 import Foundation
 
-let version = "0.1.0"
+let version = "0.2.0"
 let usage = """
     Usage: acr <acronym>
 
@@ -11,6 +11,12 @@ let usage = """
       acr SLA
       acr PCI DSS
       acr 'R&D'      quote & and ; for the shell, or leave them out: acr rd
+
+    Your own acronyms:
+      --add <acronym> "<full name>" ["<description>"]
+      --import <file.json>
+      --list
+      --remove <acronym> ["<full name>"]
 
     Options:
       -h, --help     Show this help
@@ -22,6 +28,8 @@ func printError(_ message: String) {
 }
 
 let arguments = Array(CommandLine.arguments.dropFirst())
+let builtIn = try AcronymStore.embedded()
+let user = UserAcronyms(builtIn: builtIn)
 
 switch arguments.first {
 case "-h", "--help":
@@ -30,6 +38,18 @@ case "-h", "--help":
 case "--version":
     print(version)
     exit(0)
+case let name? where Commands.names.contains(name):
+    do {
+        print(try Commands(user: user).run(name, Array(arguments.dropFirst())))
+        if name != "--list" { SpotlightSync.request() }
+        exit(0)
+    } catch let error as Commands.UsageError {
+        printError(error.message)
+        exit(2)
+    } catch {
+        printError(error.localizedDescription)
+        exit(1)
+    }
 case let option? where option.hasPrefix("-"):
     printError("Unknown option: \(option)\n\n\(usage)")
     exit(2)
@@ -43,7 +63,13 @@ guard !query.isEmpty else {
     exit(2)
 }
 
-let store = try AcronymStore.embedded()
+var userEntries: [Acronym] = []
+do {
+    userEntries = try user.load()
+} catch {
+    printError("Warning: \(error.localizedDescription)\n")
+}
+let store = builtIn.combined(user: userEntries)
 let matches = store.lookup(query)
 
 guard !matches.isEmpty else {
