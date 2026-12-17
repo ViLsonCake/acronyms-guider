@@ -5,7 +5,7 @@ let version = "0.2.0"
 let usage = """
     Usage: acr <acronym>
 
-    Prints every known meaning of an acronym, with a Google search link.
+    Prints every known meaning of an acronym. Built-in ones get a Google search link.
     Case and punctuation don't matter: 'acr cicd' also finds CI/CD.
 
       acr SLA
@@ -83,8 +83,9 @@ guard !matches.isEmpty else {
     exit(1)
 }
 
+let userIDs = Set(userEntries.map(\.id))
 if let options = Terminal.options(for: 1) {
-    print(TerminalRenderer(options: options).matches(matches))
+    print(TerminalRenderer(options: options, userIDs: userIDs).matches(matches))
 } else {
-    print(PlainRenderer.matches(matches))
+    print(PlainRenderer.matches(matches, userIDs: userIDs))
 }

@@ -113,6 +113,29 @@ private let noColor = RenderOptions(width: 40)
     }
 }
 
+@Suite struct PrivateAcronymTests {
+    let own = entry("AB", "Alpha", "Text")
+    let builtIn = entry("AB", "Beta")
+
+    @Test func plainHasNoLink() {
+        #expect(PlainRenderer.matches([own, builtIn], userIDs: [own.id]) == "Alpha — Text\n\nBeta\n\(builtIn.googleURL)")
+    }
+
+    @Test(arguments: [full, noColor])
+    func singleHasNoLink(options: RenderOptions) {
+        let text = TerminalRenderer(options: options, userIDs: [own.id]).matches([own])
+        #expect(visible(text) == "AB  Alpha\n\n  Text")
+        #expect(!text.contains("google"))
+    }
+
+    @Test(arguments: [full, noColor])
+    func listLinksOnlyBuiltIn(options: RenderOptions) {
+        let text = TerminalRenderer(options: options, userIDs: [own.id]).matches([own, builtIn])
+        #expect(!text.contains(own.googleURL))
+        #expect(text.contains(builtIn.googleURL))
+    }
+}
+
 @Suite struct TerminalTests {
     @Test(arguments: [(0, 80), (20, 40), (60, 60), (200, 80)])
     func limitsWidth(columns: Int, expected: Int) {

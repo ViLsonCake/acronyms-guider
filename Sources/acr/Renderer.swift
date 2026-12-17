@@ -1,11 +1,13 @@
 import AcronymCore
 
+// The user's own acronyms may be confidential, so they get no Google link in either renderer.
+
 /// Output for pipes and files: no layout, colours or wrapping.
 enum PlainRenderer {
-    static func matches(_ matches: [Acronym]) -> String {
+    static func matches(_ matches: [Acronym], userIDs: Set<String> = []) -> String {
         matches.map { match in
             let title = match.description.map { "\(match.expansion) — \($0)" } ?? match.expansion
-            return "\(title)\n\(match.googleURL)"
+            return userIDs.contains(match.id) ? title : "\(title)\n\(match.googleURL)"
         }.joined(separator: "\n\n")
     }
 
@@ -28,6 +30,7 @@ struct TerminalRenderer {
     }
 
     let options: RenderOptions
+    var userIDs: Set<String> = []
 
     func matches(_ matches: [Acronym]) -> String {
         let lines = matches.count == 1 ? single(matches[0]) : list(matches)
@@ -50,11 +53,13 @@ struct TerminalRenderer {
         var lines = Self.wrap(match.expansion, width: options.width - indent)
             .map { spaces(indent) + styled($0, .name) }
         lines[0] = styled(match.acronym, .acronym) + "  " + lines[0].dropFirst(indent)
-        lines.append("")
         if let description = match.description {
-            lines += body(description, indent: 2) + [""]
+            lines += [""] + body(description, indent: 2)
         }
-        return lines + ["  " + link("Search Google ↗", to: match.googleURL)]
+        if !userIDs.contains(match.id) {
+            lines += ["", "  " + link("Search Google ↗", to: match.googleURL)]
+        }
+        return lines
     }
 
     private func list(_ matches: [Acronym]) -> [String] {
@@ -85,14 +90,15 @@ struct TerminalRenderer {
                 spaces(2 + numberWidth - number.count) + styled(number, .dim) + "  "
                 + block[0].dropFirst(indent)
 
+            let hasLink = !userIDs.contains(match.id)
             let isInline = name.count <= room
-            if isInline {
+            if hasLink && isInline {
                 block[0] += spaces(column - name.count + 3) + link(label, to: match.googleURL)
             }
             if let description = match.description {
                 block += body(description, indent: indent)
             }
-            if !isInline {
+            if hasLink && !isInline {
                 block.append(spaces(indent) + link(label, to: match.googleURL))
             }
 
