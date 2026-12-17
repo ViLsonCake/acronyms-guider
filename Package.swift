@@ -12,5 +12,6 @@ let package = Package(
         .target(name: "AcronymCore"),
         .executableTarget(name: "acr", dependencies: ["AcronymCore"]),
         .testTarget(name: "AcronymCoreTests", dependencies: ["AcronymCore"]),
+        .testTarget(name: "acrTests", dependencies: ["acr", "AcronymCore"]),
     ]
 )

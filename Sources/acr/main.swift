@@ -47,17 +47,18 @@ let store = try AcronymStore.embedded()
 let matches = store.lookup(query)
 
 guard !matches.isEmpty else {
-    printError("No acronym found for \"\(query)\".")
     let suggestions = store.suggestions(for: query)
-    if !suggestions.isEmpty {
-        printError("Did you mean: \(suggestions.joined(separator: ", "))?")
+    let url = Acronym.googleURL(for: "\(query) acronym")
+    if let options = Terminal.options(for: 2) {
+        printError(TerminalRenderer(options: options).notFound(query, suggestions: suggestions, url: url))
+    } else {
+        printError(PlainRenderer.notFound(query, suggestions: suggestions, url: url))
     }
-    printError(Acronym.googleURL(for: "\(query) acronym"))
     exit(1)
 }
 
-let blocks = matches.map { match in
-    let title = match.description.map { "\(match.expansion) — \($0)" } ?? match.expansion
-    return "\(title)\n\(match.googleURL)"
+if let options = Terminal.options(for: 1) {
+    print(TerminalRenderer(options: options).matches(matches))
+} else {
+    print(PlainRenderer.matches(matches))
 }
-print(blocks.joined(separator: "\n\n"))
