@@ -48,7 +48,7 @@ let matches = store.lookup(query)
 
 guard !matches.isEmpty else {
     let suggestions = store.suggestions(for: query)
-    let url = Acronym.googleURL(for: "\(query) acronym")
+    let url = Acronym.googleURL(for: "\(query) IT acronym")
     if let options = Terminal.options(for: 2) {
         printError(TerminalRenderer(options: options).notFound(query, suggestions: suggestions, url: url))
     } else {
