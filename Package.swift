@@ -15,3 +15,8 @@ let package = Package(
         .testTarget(name: "acrTests", dependencies: ["acr", "AcronymCore"]),
     ]
 )
+
+#if os(macOS)
+package.products.append(.executable(name: "AcronymsApp", targets: ["AcronymsApp"]))
+package.targets.append(.executableTarget(name: "AcronymsApp", dependencies: ["AcronymCore"], exclude: ["Resources"]))
+#endif
