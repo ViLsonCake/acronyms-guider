@@ -37,23 +37,31 @@ To check your Swift version:
 
 1. Get the code
 
-`git clone https://github.com/ViLsonCake/acronyms-guider.git
-cd acronyms-guider`
+```sh
+git clone https://github.com/ViLsonCake/acronyms-guider.git
+cd acronyms-guider
+```
 
 2. Install the CLI
 
-`swift build -c release --product acr
+```zsh
+swift build -c release --product acr
 sudo mkdir -p /usr/local/bin
-sudo cp .build/release/acr /usr/local/bin/`
+sudo cp .build/release/acr /usr/local/bin/
+```
 
 Check that it works:
-`acr SLA`
+```sh
+acr SLA
+```
 
 If you get command not found, add `/usr/local/bin` to your PATH, or copy acr to another folder that's already on it (for example `/opt/homebrew/bin` if you use Homebrew).
 
 3. Install the Spotlight app
 
-`scripts/build-app.sh`
+```sh
+scripts/build-app.sh
+```
 
 This builds Acronyms.app and installs it to `/Applications`, replacing any older copy.
 
@@ -63,17 +71,21 @@ The CLI and the app work independently, so you can install just one. If both are
 
 Updating
 
-`git pull
+```sh
+git pull
 swift build -c release --product acr && sudo cp .build/release/acr /usr/local/bin/
-scripts/build-app.sh`
+scripts/build-app.sh
+```
 
 Then open the app once so Spotlight picks up the new data.
 
 Uninstalling
 
-`sudo rm /usr/local/bin/acr
+```sh
+sudo rm /usr/local/bin/acr
 rm -rf /Applications/Acronyms.app
-rm -rf ~/Library/Application\ Support/acr   # deletes your own acronyms too`
+rm -rf ~/Library/Application\ Support/acr   # deletes your own acronyms too
+```
 
 Spotlight removes the app's results once the app is deleted, which can take a moment.
 
